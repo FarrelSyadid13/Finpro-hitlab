@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siaga Bencana Lokal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header Utama Warga -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+            Siaga Bencana Lokal
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+           Informasi Kesiapsiagaan Warga · Kelompok 7 HITLAB 26.2
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="source-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500 dot-pulse"></span>
+          BMKG Open Data
+        </span>
+
+        <!-- Tombol Login Relawan -->
+        <button id="btn-open-login" type="button"
+          class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span id="btn-login-label">Login Relawan</span>
+        </button>
+
+        <a id="btn-go-panel" href="relawan.html"
+          class="hidden items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Panel Relawan</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- Status Error Banner (opsional jika gagal tarik API) -->
+    <div id="error-banner" class="hidden rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 shrink-0 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="error-banner-text">Gagal memuat pembaruan langsung. Menampilkan data lokal tersimpan.</span>
+      </div>
+      <button id="btn-dismiss-error" type="button" class="text-rose-600 hover:text-rose-800 font-semibold text-xs shrink-0">Tutup</button>
+    </div>
+
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Ringkasan Kondisi Hari Ini</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Pantau cuaca dua wilayah, info gempa terkini, dan kesiapan logistik posko RT/RW.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <span class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+          BMKG Live
+        </span>
+        <span id="last-sync-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 font-medium text-slate-600">
+          Tersinkron --:-- WIB
+        </span>
+      </div>
+    </div>
+
+    <!-- Bagian 1: Perbandingan Cuaca Dua Kelurahan (Bento 2 Kolom) -->
+    <section aria-labelledby="heading-cuaca" class="space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>
+            </svg>
+          </span>
+          <h3 id="heading-cuaca" class="text-base sm:text-lg font-bold text-slate-900">Perbandingan Cuaca Dua Kelurahan</h3>
+        </div>
+        <span class="text-xs font-medium text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full border border-sky-200/80">
+          Sumber: BMKG
+        </span>
+      </div>
+
+      <div id="weather-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="skeleton h-48"></div>
+        <div class="skeleton h-48"></div>
+      </div>
+    </section>
+
+    <!-- Bagian 2: Informasi Gempa Terkini BMKG -->
+    <section aria-labelledby="heading-gempa" class="space-y-3.5">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h3l2.5-6 4 12 3-8 2 2H22"/>
+          </svg>
+        </span>
+        <h3 id="heading-gempa" class="text-base sm:text-lg font-bold text-slate-900">Informasi Gempa Terkini</h3>
+      </div>
+
+      <div id="earthquake-card">
+        <div class="skeleton h-44"></div>
+      </div>
+    </section>
+
+    <!-- Bagian 3: Checklist Kesiapan Logistik per Lokasi (Kartu, bukan tabel) -->
+    <section aria-labelledby="heading-logistik" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+            </svg>
+          </span>
+          <div>
+            <h3 id="heading-logistik" class="text-base sm:text-lg font-bold text-slate-900">Checklist Logistik Posko RT/RW</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Warga dapat memantau dan memperbarui ceklis kesiapan barang yang tersinkron dengan posko relawan.</p>
+          </div>
+        </div>
+
+        <div id="warga-overall-kpi" class="flex items-center gap-3 bg-white border border-slate-200/80 rounded-2xl px-4 py-2.5 shadow-sm">
+          <div>
+            <p id="warga-kpi-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kesiapan per Kelurahan</p>
+            <p id="warga-kpi-value" class="text-sm sm:text-base font-extrabold text-emerald-600 leading-tight">
+              <span id="warga-kpi-percent">4 kelurahan</span>
+              <span id="warga-kpi-ratio" class="text-xs font-semibold text-slate-500">pilih kartu di bawah</span>
+            </p>
+          </div>
+          <div id="warga-kpi-bar-wrap" class="hidden w-20 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="warga-kpi-bar" class="h-full bg-emerald-500 rounded-full progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kesiapan per Kelurahan -->
+      <div id="warga-kelurahan-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="skeleton h-24"></div>
+        <div class="skeleton h-24"></div>
+        <div class="skeleton h-24"></div>
+        <div class="skeleton h-24"></div>
+      </div>
+
+      <!-- Filter Lokasi & Pencarian -->
+      <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+        <div id="warga-location-chips" class="flex items-center gap-2 overflow-x-auto pb-1">
+         
+        </div>
+        <div class="relative w-full sm:w-64 shrink-0">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="warga-search" type="text" placeholder="Cari kebutuhan logistik..." class="input-siaga !pl-9 !py-2 !rounded-xl bg-white" />
+        </div>
+      </div>
+
+      <!-- Kartu Logistik -->
+      <div id="warga-logistics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="skeleton h-28"></div>
+        <div class="skeleton h-28"></div>
+        <div class="skeleton h-28"></div>
+        <div class="skeleton h-28"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Siaga Bencana Lokal </p>
+      <p>Kelompok 7 HITLAB 26.2 · Data logistik tersinkron real-time dengan Panel Relawan</p>
+    </div>
+  </footer>
+
+  <!-- Login Relawan -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-modal bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+      <div class="bg-slate-950 text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v4"/><path d="M12 16h.01"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="login-modal-title" class="text-lg font-bold leading-tight">Login Relawan</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Masuk ke Panel Admin Posko Siaga</p>
+          </div>
+        </div>
+        <button id="btn-close-login" type="button" aria-label="Tutup modal" class="text-slate-400 hover:text-white transition p-1 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="login-form" class="p-6 space-y-4">
+        <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+
+        <div>
+          <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username Relawan</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required class="input-siaga" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required class="input-siaga pr-11" />
+            <button id="btn-toggle-pw" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+              <svg id="eye-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button id="btn-cancel-login" type="button" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            Batal
+          </button>
+          <button id="btn-submit-login" type="submit" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm flex items-center justify-center gap-2">
+            <span>Masuk Dashboard</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data-store.js"></script>
+  <script src="js/warga.js"></script>
+</body>
+</html>

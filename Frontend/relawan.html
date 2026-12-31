@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Relawan — Admin Posko Siaga | Siaga Bencana Lokal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  
+  <section id="auth-gate" class="hidden min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div class="animate-modal w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0b1120] text-white px-6 py-5 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/><path d="M12 16h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold leading-tight">Panel Relawan</h1>
+          <p class="text-xs text-slate-400">Masuk untuk mengelola posko siaga &amp; logistik</p>
+        </div>
+      </div>
+
+      <form id="gate-login-form" class="p-6 space-y-4">
+        <div id="gate-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-medium text-rose-700"></div>
+        <div>
+          <label for="gate-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username Relawan</label>
+          <input id="gate-username" type="text" required placeholder="Masukkan username" autocomplete="username" class="input-siaga" />
+        </div>
+        <div>
+          <label for="gate-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <input id="gate-password" type="password" required placeholder="••••••••" autocomplete="current-password" class="input-siaga" />
+        </div>
+        <button id="gate-submit" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+          Masuk ke Panel Relawan
+        </button>
+        <div class="text-center pt-1">
+          <a href="index.html" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition">← Kembali ke Tampilan Warga</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div id="admin-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+  
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm lg:hidden"></div>
+
+    
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[#0b1120] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      
+      <div class="px-5 py-6 flex items-center justify-between gap-3 border-b border-slate-800/70">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-white truncate leading-tight">Panel Relawan</p>
+            <p class="text-xs text-slate-400 truncate mt-0.5">Admin Posko Siaga</p>
+          </div>
+        </div>
+        <button id="btn-close-sidebar" type="button" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      
+      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto sidebar-scroll">
+        <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Manajemen Data
+        </p>
+
+        <button type="button" data-tab="cuaca" class="nav-tab w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>
+            </svg>
+            <span>Cuaca</span>
+          </span>
+          <span id="badge-nav-cuaca" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">2/2</span>
+        </button>
+
+        <button type="button" data-tab="gempa" class="nav-tab w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h3l2.5-6 4 12 3-8 2 2H22"/>
+            </svg>
+            <span>Gempa</span>
+          </span>
+          <span id="badge-nav-gempa" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">M 4.8</span>
+        </button>
+
+        <button type="button" data-tab="logistik" class="nav-tab w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+            </svg>
+            <span>Logistik</span>
+          </span>
+          <span id="badge-nav-logistik" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">14</span>
+        </button>
+      </nav>
+
+      
+      <div class="p-3.5 border-t border-slate-800/70 space-y-2">
+        <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 dot-pulse"></span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate" id="sidebar-user-name">Admin Relawan Aktif</p>
+            <p class="text-[11px] text-slate-400 truncate" id="sidebar-user-role">Admin Posko Siaga</p>
+          </div>
+        </div>
+
+        <a href="index.html" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-600 text-white transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          Pratinjau Tampilan User
+        </a>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-sync-data" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            Sinkron
+          </button>
+          <button id="btn-logout" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Keluar
+          </button>
+        </div>
+      </div>
+    </aside>
+
+   
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      
+      <header class="lg:hidden sticky top-0 z-20 bg-[#0b1120] text-white px-4 h-14 flex items-center justify-between gap-3 border-b border-slate-800">
+        <button id="btn-open-sidebar" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-200" aria-label="Buka menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <p class="text-sm font-bold truncate">Panel Relawan · Admin Posko</p>
+        <a href="index.html" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-600 text-white shrink-0">Warga</a>
+      </header>
+
+     
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    
+        <section id="tab-logistik" class="space-y-6">
+        
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Manajemen Logistik per Lokasi</h1>
+              <p class="text-sm text-slate-500 mt-1">Tambah lokasi/posko baru, kelola item, dan pantau kesiapan</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Admin Relawan Aktif
+              </span>
+              <span id="admin-source-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Data BMKG
+              </span>
+            </div>
+          </div>
+
+         
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Lokasi</p>
+              <p id="kpi-total-lokasi" class="text-3xl font-extrabold text-indigo-600 mt-1.5 leading-none">4</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Item</p>
+              <p id="kpi-total-item" class="text-3xl font-extrabold text-slate-900 mt-1.5 leading-none">14</p>
+              <p id="kpi-item-scope" class="text-[11px] font-medium text-slate-400 mt-1 truncate">Seluruh kelurahan</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Item Siap</p>
+              <p id="kpi-item-siap" class="text-3xl font-extrabold text-emerald-600 mt-1.5 leading-none">9</p>
+              <p id="kpi-siap-scope" class="text-[11px] font-medium text-slate-400 mt-1 truncate">Seluruh kelurahan</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+              <p id="kpi-kesiapan-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kesiapan per Kelurahan</p>
+              <div id="kpi-kesiapan-total" class="mt-2 space-y-1.5">
+              </div>
+            </div>
+          </div>
+
+         
+          <div id="admin-location-cards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+            
+          </div>
+
+       
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Tambah Logistik Berdasarkan Lokasi</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih kelurahan/RT-RW atau tambahkan posko lokasi baru.</p>
+              </div>
+              <button id="btn-open-add-location" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>+ Lokasi Baru</span>
+              </button>
+            </div>
+
+            <form id="form-add-item" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label for="add-item-location" class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi / Kelurahan - RT/RW</label>
+                  <select id="add-item-location" class="input-siaga" required></select>
+                </div>
+                <div>
+                  <label for="add-item-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Item Logistik <span class="text-rose-500">*</span></label>
+                  <input id="add-item-name" type="text" placeholder="Contoh: Generator Mini" required class="input-siaga" />
+                </div>
+                <div>
+                  <label for="add-item-category" class="block text-xs font-bold text-slate-700 mb-1.5">Kategori</label>
+                  <select id="add-item-category" class="input-siaga"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-2">
+                  <label for="add-item-qty" class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah <span class="text-rose-500">*</span></label>
+                  <input id="add-item-qty" type="number" min="1" value="1" required class="input-siaga" />
+                </div>
+                <div class="lg:col-span-2">
+                  <label for="add-item-unit" class="block text-xs font-bold text-slate-700 mb-1.5">Satuan</label>
+                  <select id="add-item-unit" class="input-siaga"></select>
+                </div>
+                <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+                  <label for="add-item-priority" class="block text-xs font-bold text-slate-700 mb-1.5">Prioritas</label>
+                  <select id="add-item-priority" class="input-siaga"></select>
+                </div>
+                <div class="col-span-2 sm:col-span-4 lg:col-span-6">
+                  <label for="add-item-note" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan / PIC Posko (opsional)</label>
+                  <input id="add-item-note" type="text" placeholder="Contoh: PIC Pak Budi - Gudang Posko" class="input-siaga" />
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button type="submit"
+                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                  </svg>
+                  <span>Tambah Logistik ke Lokasi Ini</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+                <select id="filter-location" class="input-siaga sm:w-56 !rounded-full !border-indigo-300 focus:!border-indigo-500">
+                  <option value="all">Semua Lokasi</option>
+                </select>
+                <select id="filter-status" class="input-siaga sm:w-44 !rounded-full">
+                  <option value="all">Semua Status</option>
+                  <option value="ready">Sudah Siap</option>
+                  <option value="pending">Belum Siap</option>
+                </select>
+              </div>
+              <div class="relative w-full md:w-64 shrink-0">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input id="filter-search" type="text" placeholder="Cari nama item..." class="input-siaga !rounded-full !pl-9" />
+              </div>
+            </div>
+
+           
+            <div class="table-sticky-wrap">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 pl-5 pr-3 w-16">Siap</th>
+                    <th class="py-3.5 px-3">Item &amp; Catatan</th>
+                    <th class="py-3.5 px-3 w-52">Lokasi</th>
+                    <th class="py-3.5 px-3 w-40">Kategori</th>
+                    <th class="py-3.5 px-3 w-28">Jumlah</th>
+                    <th class="py-3.5 px-3 w-28">Prioritas</th>
+                    <th class="py-3.5 pl-3 pr-5 w-24 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="logistics-table-body" class="divide-y divide-slate-100 text-sm">
+   
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-cuaca" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Manajemen Data Cuaca</h1>
+              <p class="text-sm text-slate-500 mt-1">Perbarui prakiraan cuaca dua kelurahan yang ditampilkan pada dashboard warga</p>
+            </div>
+            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+              Sumber: BMKG 
+            </span>
+          </div>
+
+          <div id="admin-weather-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          </div>
+        </section>
+
+   
+        <section id="tab-gempa" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Manajemen Laporan Gempa</h1>
+              <p class="text-sm text-slate-500 mt-1">Edit informasi gempa terkini BMKG agar warga segera menerima data terbaru</p>
+            </div>
+            <span id="admin-gempa-pill" class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+              M 4.8
+            </span>
+          </div>
+
+          <form id="form-earthquake" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="eq-magnitude" class="block text-xs font-bold text-slate-700 mb-1.5">Magnitudo (M)</label>
+                <input id="eq-magnitude" type="text" required class="input-siaga" />
+              </div>
+              <div>
+                <label for="eq-depth" class="block text-xs font-bold text-slate-700 mb-1.5">Kedalaman</label>
+                <input id="eq-depth" type="text" required class="input-siaga" />
+              </div>
+              <div>
+                <label for="eq-tsunami" class="block text-xs font-bold text-slate-700 mb-1.5">Potensi Tsunami</label>
+                <input id="eq-tsunami" type="text" required class="input-siaga" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="eq-date" class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal</label>
+                <input id="eq-date" type="text" required class="input-siaga" />
+              </div>
+              <div>
+                <label for="eq-time" class="block text-xs font-bold text-slate-700 mb-1.5">Waktu (WIB)</label>
+                <input id="eq-time" type="text" required class="input-siaga" />
+              </div>
+              <div>
+                <label for="eq-coordinates" class="block text-xs font-bold text-slate-700 mb-1.5">Koordinat</label>
+                <input id="eq-coordinates" type="text" required class="input-siaga" />
+              </div>
+            </div>
+
+            <div>
+              <label for="eq-region" class="block text-xs font-bold text-slate-700 mb-1.5">Wilayah / Pusat Gempa</label>
+              <input id="eq-region" type="text" required class="input-siaga" />
+            </div>
+
+            <div>
+              <label for="eq-felt" class="block text-xs font-bold text-slate-700 mb-1.5">Wilayah Dirasakan (Skala MMI)</label>
+              <input id="eq-felt" type="text" required class="input-siaga" />
+            </div>
+
+            <div>
+              <label for="eq-advisory" class="block text-xs font-bold text-slate-700 mb-1.5">Imbauan Keselamatan Warga</label>
+              <textarea id="eq-advisory" rows="3" required class="input-siaga resize-none"></textarea>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition">
+                Simpan Perubahan Gempa
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+  <div id="modal-location" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-modal bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Tambah Lokasi / Posko Baru</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Lokasi baru langsung tampil di form &amp; halaman warga.</p>
+        </div>
+        <button id="btn-close-loc-modal" type="button" class="p-1 text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-add-location" class="p-6 space-y-4">
+        <div>
+          <label for="new-loc-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Kelurahan - RT/RW <span class="text-rose-500">*</span></label>
+          <input id="new-loc-name" type="text" placeholder="Contoh: Kel. Pamulang - RW 05" required class="input-siaga" />
+        </div>
+        <div>
+          <label for="new-loc-post" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Posko <span class="text-rose-500">*</span></label>
+          <input id="new-loc-post" type="text" placeholder="Contoh: Posko Aula Warga RW 05" required class="input-siaga" />
+        </div>
+        <div>
+          <label for="new-loc-pic" class="block text-xs font-bold text-slate-700 mb-1.5">Penanggung Jawab / PIC</label>
+          <input id="new-loc-pic" type="text" placeholder="Contoh: Pak Anton" class="input-siaga" />
+        </div>
+        <div>
+          <label for="new-loc-address" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Singkat</label>
+          <input id="new-loc-address" type="text" placeholder="Contoh: Jl. Siliwangi No. 12" class="input-siaga" />
+        </div>
+        <div class="flex gap-2.5 pt-1">
+          <button id="btn-cancel-loc-modal" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">Simpan Lokasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <div id="modal-edit-item" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden" role="dialog" aria-modal="true">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Edit Item Logistik</h3>
+        <button id="btn-close-edit-modal" type="button" class="p-1 text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-edit-item" class="p-6 space-y-4">
+        <input id="edit-item-id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="edit-item-location" class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi</label>
+            <select id="edit-item-location" class="input-siaga" required></select>
+          </div>
+          <div>
+            <label for="edit-item-category" class="block text-xs font-bold text-slate-700 mb-1.5">Kategori</label>
+            <select id="edit-item-category" class="input-siaga"></select>
+          </div>
+        </div>
+        <div>
+          <label for="edit-item-name" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Item</label>
+          <input id="edit-item-name" type="text" required class="input-siaga" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="edit-item-qty" class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah</label>
+            <input id="edit-item-qty" type="number" min="1" required class="input-siaga" />
+          </div>
+          <div>
+            <label for="edit-item-unit" class="block text-xs font-bold text-slate-700 mb-1.5">Satuan</label>
+            <select id="edit-item-unit" class="input-siaga"></select>
+          </div>
+          <div>
+            <label for="edit-item-priority" class="block text-xs font-bold text-slate-700 mb-1.5">Prioritas</label>
+            <select id="edit-item-priority" class="input-siaga"></select>
+          </div>
+        </div>
+        <div>
+          <label for="edit-item-note" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan / PIC</label>
+          <input id="edit-item-note" type="text" class="input-siaga" />
+        </div>
+        <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-700 cursor-pointer">
+          <input id="edit-item-ready" type="checkbox" class="siaga-checkbox" />
+          <span>Item sudah siap digunakan</span>
+        </label>
+        <div class="flex gap-2.5 pt-2">
+          <button id="btn-cancel-edit-modal" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+ 
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-modal bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4" role="dialog" aria-modal="true">
+      <div class="space-y-1.5">
+        <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Konfirmasi</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="btn-confirm-cancel" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data-store.js"></script>
+  <script src="js/relawan.js"></script>
+</body>
+</html>
